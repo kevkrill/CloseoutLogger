@@ -357,7 +357,7 @@ var KEYWORDS = [
   { id: 'license',      stem: 'licens',                   noisy: true  },
   { id: 'asset data',   stem: '(?:\\bcmms\\b|asset\\s+(?:data|list|tag))', noisy: false },
   { id: 'acceptance',   stem: 'acceptance',               noisy: true  },
-  { id: 'permit',       stem: 'permit(?:s|ting)?\\b',     noisy: false },
+  { id: 'permit',       stem: 'permit(?:s)?\\b|(?<!\\bbids\\s*/\\s*)permitting\\b',     noisy: false },
   { id: 'pct of qty',   stem: '(?:equal\\s+to\\s+\\S+\\s+percent|percent\\s+of\\s+(?:the\\s+)?(?:amount|quantity|area|total|number))', noisy: true  }
 ];
 
