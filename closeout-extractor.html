@@ -358,12 +358,18 @@ var KEYWORDS = [
   { id: 'asset data',   stem: '(?:\\bcmms\\b|asset\\s+(?:data|list|tag))', noisy: false },
   { id: 'acceptance',   stem: 'acceptance',               noisy: true  },
   { id: 'permit',       stem: 'permit(?:s)?\\b|(?<!\\bbids\\s*/\\s*)permitting\\b',     noisy: false },
+  { id: 'AHJ', stem: '(?:authorit(?:y|ies)\\s+having\\s+jurisdiction|a\\.?\\s*h\\.?\\s*j(?:s)?)\\b', noisy: false },
+  { id: 'regulatory requirements', stem: 'regulatory\\s+requirements?\\b', noisy: false },
+  { id: 'governing authorities', stem: 'governing\\s+authorit(?:y|ies)\\b', noisy: false },
+  { id: 'applications and fees', stem: 'applications?(?:\\s+(?:and\\s+)?|\\s*(?:&(?:amp;)?|/)\\s*)fees?\\b', noisy: false },
+  { id: 'licenses', stem: 'licen[cs](?:es?|ing)\\b', noisy: false },
   { id: 'pct of qty',   stem: '(?:equal\\s+to\\s+\\S+\\s+percent|percent\\s+of\\s+(?:the\\s+)?(?:amount|quantity|area|total|number))', noisy: true  }
 ];
 
 /* Deliverable types, for the tab strip. A paragraph can belong to more than one
    type when it carries terms from more than one family, so the tab counts add up
    to more than the row total. `ids: null` means every row. */
+var PERMIT_IDS = ['permit', 'AHJ', 'regulatory requirements', 'governing authorities', 'applications and fees', 'licenses'];
 var CATEGORIES = [
   { id: 'all',      label: 'All',            slug: 'requirements',   ids: null },
   { id: 'warranty', label: 'Warranties',     slug: 'warranties',     ids: ['warrant','guarantee','bond'] },
@@ -373,7 +379,7 @@ var CATEGORIES = [
   { id: 'testing',  label: 'Testing & Cx',   slug: 'testing_cx',     ids: ['test/insp','startup','commission','balancing'] },
   { id: 'training', label: 'Training',       slug: 'training',       ids: ['demonstrate','train','instruct'] },
   { id: 'turnover', label: 'Turnover',       slug: 'turnover',       ids: ['turnover','keys','software','license','asset data','salvage'] },
-  { id: 'permits',  label: 'Permits',       slug: 'permits',        ids: ['permit'] },
+  { id: 'permits',  label: 'Permits',       slug: 'permits',        ids: PERMIT_IDS },
   { id: 'admin',    label: 'Closeout admin', slug: 'closeout_admin', ids: ['closeout','final','lien/surety','punch list','subst compl','certificate','affidavit','acceptance'] }
 ];
 
@@ -734,7 +740,7 @@ function parseWarrantyYears(text) {
    keyword families keep their original paragraph-only behavior. */
 function matchesKeyword(keyword, paragraph) {
   if (keyword.re.test(paragraph.text)) return true;
-  return keyword.id === 'permit' &&
+  return PERMIT_IDS.indexOf(keyword.id) !== -1 &&
     (keyword.re.test(paragraph.articleTitle || '') ||
      keyword.re.test(paragraph.sectionTitle || ''));
 }
@@ -1296,7 +1302,7 @@ if (typeof module !== 'undefined' && module.exports) {
       'will still produce correct text but a shakier article number. ' +
       'Warranty years came from the first duration in the paragraph, so a paragraph naming two periods reports only the first. ' +
       'Terms match on word starts, so "train" catches training but not restraint. ' +
-      'Permits also include paragraphs under a permit-related section or article heading. ' +
+      'Permits includes paragraphs under matching section or article headings. Broad terms such as licenses and regulatory requirements may flag unrelated clauses. ' +
       'Permit mentions are candidates for review, not proof that a separate permit is required; "permit" used as a verb may also match. ' +
       'Tables and drawings inside the PDF flatten into text lines and may read oddly. ' +
       'Nothing here replaces reading Division 01.';
